@@ -149,6 +149,48 @@ def write_pdf(result, path: Path, title: str = "売上集計レポート", note:
         c.rect(cx + label_w, by, max(bl, 0), bar_h, fill=1, stroke=0)
     y -= max(th, 28 + len(ranked) * 22) + 14
 
+    # top products (table) + monthly totals (bars)
+    c.setFillColor(NAVY)
+    c.setFont(FONT_NAME, 11)
+    c.drawString(left, y, "商品別の売上（上位 8 件）")
+    c.drawString(left + 330, y, "月別の売上合計")
+    y -= 6
+    top = sorted(s["by_product"].items(), key=lambda kv: -kv[1]["amount"])[:8]
+    data = [["コード", "商品名", "数量", "金額（円）"]]
+    for code, d in top:
+        data.append([code, d["name"], _yen(d["qty"]), _yen(d["amount"])])
+    t = _table(data, [40, 130, 36, 62], total_row=False, right_from=2)
+    tw, th = t.wrap(300, 400)
+    t.drawOn(c, left, y - th)
+    mx = max((v["amount"] for v in s["by_month"].values()), default=1) or 1
+    cx2 = left + 330
+    for i, m in enumerate(s["months"]):
+        by = y - 22 - i * 30
+        c.setFillColor(colors.HexColor("#404040"))
+        c.setFont(FONT_NAME, 8)
+        c.drawString(cx2, by + 3, m)
+        v = s["by_month"][m]["amount"]
+        bl = (right - cx2 - 50 - 60) * v / mx
+        c.setFillColor(NAVY)
+        c.rect(cx2 + 50, by, max(bl, 0), 14, fill=1, stroke=0)
+        c.setFillColor(colors.HexColor("#404040"))
+        c.drawString(cx2 + 54 + max(bl, 0), by + 3, _yen(v))
+    y -= max(th, 22 + len(s["months"]) * 30) + 18
+
+    # top persons
+    c.setFillColor(NAVY)
+    c.setFont(FONT_NAME, 11)
+    c.drawString(left, y, "担当者別の売上（上位 6 名）")
+    y -= 6
+    people = sorted(s["by_person"].items(), key=lambda kv: -kv[1]["amount"])[:6]
+    data = [["担当者", "店舗", "件数", "金額（円）"]]
+    for (store, person), d in people:
+        data.append([person, store, _yen(d["count"]), _yen(d["amount"])])
+    t = _table(data, [90, 70, 36, 72], total_row=False, right_from=2)
+    tw, th = t.wrap(300, 400)
+    t.drawOn(c, left, y - th)
+    y -= th + 18
+
     # review notice
     c.setFillColor(colors.HexColor("#C00000"))
     c.setFont(FONT_NAME, 9)

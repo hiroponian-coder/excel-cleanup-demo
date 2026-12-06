@@ -37,12 +37,18 @@ def main(argv=None) -> int:
                  store_aliases=load_aliases(args.aliases) if args.aliases else {})
     result = run(args.input, cfg)
     if not result.clean:
-        print("no readable rows were found", file=sys.stderr)
+        # nothing usable: say so clearly and do not write empty reports
+        print(f"warning: no readable rows were found in {args.input} "
+              f"({len(result.files)} file(s), {len(result.review)} row(s) need review). Nothing written.",
+              file=sys.stderr)
+        for f in result.files:
+            print(f"  {f['file']}: {f['encoding']}", file=sys.stderr)
+        return 1
 
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
     xlsx = write_workbook(result, out / "sales_clean.xlsx", title=args.title)
-    pdf = write_pdf(result, out / "sales_report.pdf", title=args.title, note=args.note) if result.clean else None
+    pdf = write_pdf(result, out / "sales_report.pdf", title=args.title, note=args.note)
     csv_path = out / "sales_clean.csv"
     with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:  # BOM: opens correctly in Excel
         w = csv.writer(f)

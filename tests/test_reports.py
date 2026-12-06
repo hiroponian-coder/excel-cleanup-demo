@@ -90,3 +90,17 @@ def test_pdf_is_one_page_with_japanese_text(out):
 
 def test_cli_errors(tmp_path):
     assert main(["-i", str(tmp_path / "nope"), "-o", str(tmp_path)]) == 2
+
+
+def test_no_readable_input_warns_and_fails(tmp_path, capsys):
+    empty = tmp_path / "in"
+    empty.mkdir()
+    out = tmp_path / "out"
+    assert main(["-i", str(empty), "-o", str(out)]) == 1
+    assert "no readable rows" in capsys.readouterr().err
+    assert not (out / "sales_report.pdf").exists()
+
+
+def test_files_without_usable_rows_also_fail(tmp_path):
+    (tmp_path / "a.csv").write_text("a,b,c\n1,2,3\n", encoding="utf-8")
+    assert main(["-i", str(tmp_path), "-o", str(tmp_path / "out")]) == 1

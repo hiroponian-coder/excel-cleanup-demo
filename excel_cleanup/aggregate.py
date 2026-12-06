@@ -21,7 +21,19 @@ def summarize(clean: list) -> dict:
             d[k]["count"] += 1
             d[k]["qty"] += r["qty"]
             d[k]["amount"] += r["amount"]
+    by_product = {}
+    for r in clean:
+        d = by_product.setdefault(r["code"], {"name": r["name"], "qty": 0, "amount": 0})
+        d["qty"] += r["qty"]
+        d["amount"] += r["amount"]
+    by_person = {}
+    for r in clean:
+        d = by_person.setdefault((r["store"], r["person"]), {"count": 0, "amount": 0})
+        d["count"] += 1
+        d["amount"] += r["amount"]
     return {
+        "by_person": by_person,
+        "by_product": by_product,
         "stores": stores,
         "months": months,
         "matrix": matrix,

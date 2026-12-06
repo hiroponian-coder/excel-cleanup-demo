@@ -21,12 +21,12 @@ This tool reads a folder of such files and writes:
 | File | Content |
 |---|---|
 | `sales_clean.xlsx` | cleaned data (filter, frozen header, column widths, totals), monthly x store summary, store summary, a **要確認 (needs review)** sheet, a log of removed rows |
-| `sales_report.pdf` | one A4 page: totals, monthly x store table, store ranking with bars (Japanese font embedded) |
+| `sales_report.pdf` | one A4 page: totals, monthly x store table, store ranking with bars, monthly totals, top products (Japanese font embedded) |
 | `sales_clean.csv` | the clean table, UTF-8 with BOM so Excel opens it correctly |
 
 ### Before / After
 
-Input (six files, six habits; red = what the tool has to deal with):
+Input (six files, each laid out differently; red = what the tool has to deal with):
 
 ![before](docs/before.png)
 
@@ -71,7 +71,7 @@ Expected input columns (names can differ, order can differ, see the table below)
 
 ### What it handles
 
-| Wobble | Example | Result |
+| Variation | Example | Result |
 |---|---|---|
 | File encoding | UTF-8, UTF-8 with BOM, UTF-16 with BOM, Shift_JIS (cp932) | detected per file, shown in the 概要 sheet |
 | Delimiter | comma, tab, semicolon | detected |
@@ -99,6 +99,7 @@ Impossible dates (`2026/11/31`), dates without a year (no `--default-year`), unr
 
 ## Limits (not supported)
 
+- If no readable row is found, the tool prints a warning and exits with code 1 (no report is written).
 - `.xls` (old Excel format), PDF or scanned input. Hidden sheets are skipped, merged cells are not handled.
 - Encoding detection is a rule of thumb (UTF-8 if it decodes, otherwise Shift_JIS). Other encodings (EUC-JP etc.) are not detected.
 - Two-digit years (`26/12/1`) and day-first dates are ambiguous and go to review.
@@ -116,7 +117,7 @@ excel_cleanup/     the package  (normalize.py = single values, reader.py = files
                    pipeline.py = rules, report_xlsx.py, report_pdf.py, cli.py)
 sample/input/      six fictional input files        sample/output/   result of the command above
 tools/             make_sample_data.py (rebuilds the input), make_docs_images.py (README pictures)
-tests/             pytest: one test per kind of wobble + end to end on the sample
+tests/             pytest: one test per kind of variation + end to end on the sample
 ```
 
 Tests: `pip install -r requirements-dev.txt` then `python -m pytest`.
@@ -149,7 +150,7 @@ License of the code: MIT (`LICENSE`).
 | ファイル | 内容 |
 |---|---|
 | `sales_clean.xlsx` | 整形済みデータ（フィルター・見出し固定・列幅・合計）、月別×店舗別の集計、店舗別の集計、**要確認**シート、除外した行のログ |
-| `sales_report.pdf` | A4 1 ページ: 合計、月別×店舗別の表、店舗別の棒グラフ（日本語フォントを埋め込み済み） |
+| `sales_report.pdf` | A4 1 ページ: 合計、月別×店舗別の表、店舗別の棒グラフ、月別の合計、商品別の上位（日本語フォントを埋め込み済み） |
 | `sales_clean.csv` | 整形済みの表。BOM つき UTF-8 なので Excel でそのまま開ける |
 
 入力・出力の画像は上の「Before / After」を見てください（赤は、このツールが処理する乱れ）。
@@ -170,7 +171,20 @@ python -m excel_cleanup \
   --note "All data is fictional / すべて架空のデータです"
 ```
 
-結果は `sample/output/` と同じになります。オプションの意味は上の英語の表のとおりです（`--default-year` は「12月1日」のように年がない日付に使う年。**指定しないと、その行は要確認に出ます**）。
+結果は `sample/output/` と同じになります。オプション:
+
+| オプション | 意味 |
+|---|---|
+| `--input DIR` | `.csv` / `.txt` / `.tsv` / `.xlsx` を入れたフォルダ（必須） |
+| `--output DIR` | 結果の出力先（初期値 `out`） |
+| `--products FILE` | 商品マスターの CSV（`code,name,price`）。無いコードは要確認。商品名はこの表から取る |
+| `--aliases FILE` | 店名の表記ゆれの JSON。例 `{"stores": {"梅田本店": "梅田店"}}` |
+| `--default-year N` | 「12月1日」のように年がない日付に使う年。**指定しないと、その行は要確認に出ます** |
+| `--code-width N` | 商品コードの桁数（初期値 5） |
+| `--keep-duplicates` | 完全に同じ行を除外しない |
+| `--title`, `--note` | レポートの題名と、PDF の下の注記 |
+
+読める行が 1 件もないときは、警告を出して終了コード 1 で終わります。
 
 入力の列: 日付・店舗・担当者・商品コード・商品名・数量・単価・金額（見出しの名前や順番は違ってよい）。
 

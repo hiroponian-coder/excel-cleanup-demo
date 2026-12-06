@@ -95,7 +95,7 @@ def before():
     inp = ROOT / "sample" / "input"
     L, R = 20, 900
     fig, ax = fig_canvas(16, 5.3)
-    ax.text(L, 30, "Before: six files from six stores, six different habits  /  入力: 店舗ごとに書式がばらばらの 6 ファイル（すべて架空）",
+    ax.text(L, 30, "Before: six files from six stores, each laid out differently  /  入力: 店舗ごとに書式がばらばらの 6 ファイル（すべて架空）",
             fontsize=13, weight="bold", color=NAVY, va="center")
     isdate = lambda v: bool(re.fullmatch(r"\d{4}/\d\d/\d\d", v))
 

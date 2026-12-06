@@ -1,6 +1,6 @@
 """Generate the FICTIONAL sample input in sample/input (deterministic).
 
-Six files, each from a different 'store' with its own habits: encodings,
+Six files, each from a different 'store' with its own layout and quirks: encodings,
 full/half-width, date styles, lost leading zeros, duplicates, blank rows and
 total rows.  Run:  python tools/make_sample_data.py
 """

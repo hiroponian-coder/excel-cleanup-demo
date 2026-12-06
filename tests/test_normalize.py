@@ -1,4 +1,4 @@
-"""One test per kind of 'wobble' in the input."""
+"""One test per kind of 'variation' in the input."""
 import datetime as dt
 
 import pytest
